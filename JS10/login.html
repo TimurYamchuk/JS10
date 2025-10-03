@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Login</title>
+</head>
+<body>
+    <h2>Вхід у систему</h2>
+    <form id="loginForm">
+        Логін: <input type="text" id="username"><br>
+        Пароль: <input type="password" id="password"><br>
+        <button type="button" onclick="login()">Увійти</button>
+    </form>
+
+    <p id="result"></p>
+
+    <script>
+        function login() {
+            const username = document.getElementById("username").value;
+            const password = document.getElementById("password").value;
+            const credentials = btoa(username + ":" + password); // Base64
+
+            fetch("AuthServlet", {
+                method: "POST",
+                headers: {
+                    "Authorization": "Basic " + credentials
+                }
+            })
+            .then(response => {
+                if (response.status === 401) throw new Error("Помилка аутентифікації!");
+                return response.text();
+            })
+            .then(text => document.getElementById("result").innerText = text)
+            .catch(err => document.getElementById("result").innerText = err);
+        }
+    </script>
+</body>
+</html>
